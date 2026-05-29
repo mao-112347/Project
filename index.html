@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简约家居 | 商品展示</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui; background: #fafaf8; color: #1e1e2a; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+    /* header */
+    .site-header {
+      background: white;
+      box-shadow: 0 1px 6px rgba(0,0,0,.05);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 72px;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #2b2d42, #4a6fa5);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-decoration: none;
+    }
+    .nav-menu {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-menu a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #2d3e50;
+    }
+    .nav-menu a:hover { color: #4a6fa5; }
+    .mobile-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    /* 移动端菜单 */
+    @media (max-width:768px) {
+      .mobile-toggle { display: block; }
+      .nav-menu {
+        position: fixed;
+        top:72px; left:-100%;
+        width:280px; height:calc(100% - 72px);
+        background:white;
+        flex-direction: column;
+        padding:30px 20px;
+        transition: left .3s;
+        box-shadow: 2px 0 15px rgba(0,0,0,.1);
+      }
+      .nav-menu.active { left:0; }
+      .nav-menu li { padding:14px 0; border-bottom:1px solid #eee; }
+    }
+
+    /* banner */
+    .banner {
+      background: linear-gradient(105deg, #eef2f5, #dfe6ed);
+      border-radius: 32px;
+      margin:32px 0 48px;
+      overflow: hidden;
+      position: relative;
+    }
+    .banner-content { padding:60px 48px; max-width:600px; }
+    .banner-title { font-size:3rem; font-weight:800; line-height:1.2; margin-bottom:16px; }
+    .banner-subtitle { font-size:1.2rem; color:#4a5568; margin-bottom:28px; }
+    .cta-btn {
+      background:#2c3e4e; color:white; border:none;
+      padding:12px 28px; border-radius:40px;
+      font-weight:600; cursor:pointer;
+    }
+    .cta-btn:hover { background:#1e2f3c; }
+    .banner-bg-deco {
+      position:absolute; right:0; top:0; bottom:0; width:45%;
+      background:url(https://picsum.photos/id/20/800/600);
+      background-size:cover; opacity:.2;
+      pointer-events: none;
+    }
+    @media (max-width:640px) { .banner-bg-deco { display:none; } }
+
+    /* 商品区域 */
+    .section-title {
+      font-size:2rem;
+      border-left:5px solid #4a6fa5;
+      padding-left:18px;
+      margin-bottom:32px;
+    }
+    .filter-bar {
+      display:flex; gap:12px; margin-bottom:32px;
+    }
+    .filter-btn {
+      border:none; background:#f1f3f5;
+      padding:8px 20px; border-radius:30px;
+      cursor:pointer;
+    }
+    .filter-btn.active { background:#2c3e4e; color:white; }
+
+    .products-grid {
+      display:grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap:32px;
+      margin-bottom:64px;
+    }
+    .product-card {
+      background:white;
+      border-radius:24px;
+      overflow:hidden;
+      transition:.25s;
+      box-shadow:0 6px 12px rgba(0,0,0,.06);
+    }
+    .product-card:hover { transform:translateY(-6px); }
+    .product-img {
+      width:100%; aspect-ratio:1/1;
+      object-fit:cover;
+    }
+    .product-info { padding:20px; }
+    .product-tag {
+      display:inline-block;
+      padding:4px 10px;
+      border-radius:20px;
+      font-size:12px;
+      font-weight:600;
+      background:#eef2fa; color:#2c5a7a;
+      margin-bottom:10px;
+    }
+    .product-tag[data-tag="Hot"] { background:#ffe8e0; color:#c25a2c; }
+    .product-tag[data-tag="Sale"] { background:#fde7e7; color:#b13e3e; }
+    .product-title { font-size:1.25rem; margin-bottom:8px; }
+    .price-tag { font-size:1.4rem; font-weight:700; color:#2c3e4e; margin:10px 0; }
+    .product-btn {
+      width:100%;
+      border:1.5px solid #2c3e4e;
+      padding:10px;
+      border-radius:30px;
+      background:white;
+      font-weight:600;
+      cursor:pointer;
+      margin-top:10px;
+    }
+    .product-btn:hover { background:#2c3e4e; color:white; }
+
+    /* footer */
+    .footer {
+      background:#eef2f5;
+      padding:40px 0;
+      text-align:center;
+      color:#4b5e6c;
+    }
+
+    /* 极简浮动提示 */
+    .toast {
+      position:fixed;
+      bottom:24px; left:50%;
+      transform:translateX(-50%);
+      background:#2d3e50; color:white;
+      padding:10px 20px; border-radius:30px;
+      font-size:14px; z-index:999;
+      animation: fadeInOut 2s forwards;
+    }
+    @keyframes fadeInOut {
+      0%{opacity:0; transform:translate(-50%, 20px)}
+      20%{opacity:1; transform:translate(-50%, 0)}
+      80%{opacity:1; transform:translate(-50%, 0)}
+      100%{opacity:0; transform:translate(-50%, -10px)}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#" class="logo">⛛ MODERNA</a>
+    <button class="mobile-toggle" id="toggle">☰</button>
+    <ul class="nav-menu" id="menu">
+      <li><a href="#">首页</a></li>
+      <li><a href="#">商品</a></li>
+      <li><a href="#">新品</a></li>
+      <li><a href="#">关于</a></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <div class="container">
+    <div class="banner">
+      <div class="banner-content">
+        <h1 class="banner-title">简约灵感 · 日常设计</h1>
+        <p class="banner-subtitle">北欧极简与实用主义融合，让家居更有温度。</p>
+        <button class="cta-btn" id="cta">探索系列 →</button>
+      </div>
+      <div class="banner-bg-deco"></div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:16px; align-items:center;">
+      <h2 class="section-title">精选好物</h2>
+      <div class="filter-bar">
+        <button data-f="all" class="filter-btn active">全部</button>
+        <button data-f="New" class="filter-btn">新品</button>
+        <button data-f="Hot" class="filter-btn">热门</button>
+        <button data-f="Sale" class="filter-btn">特惠</button>
+      </div>
+    </div>
+
+    <div id="products" class="products-grid"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p>© 2025 MODERNA 家居</p>
+  </div>
+</footer>
+
+<script>
+  // 商品数据
+  const data = [
+    {id:1,title:"Minimal Chair",price:"$129",tag:"New",image:"https://picsum.photos/400/400?1"},
+    {id:2,title:"Wood Desk",price:"$299",tag:"Hot",image:"https://picsum.photos/400/400?2"},
+    {id:3,title:"Modern Lamp",price:"$89",tag:"New",image:"https://picsum.photos/400/400?3"},
+    {id:4,title:"Simple Sofa",price:"$599",tag:"Sale",image:"https://picsum.photos/400/400?4"},
+    {id:5,title:"Coffee Table",price:"$199",tag:"Hot",image:"https://picsum.photos/400/400?5"},
+    {id:6,title:"Floor Light",price:"$159",tag:"New",image:"https://picsum.photos/400/400?6"}
+  ];
+
+  const productsEl = document.getElementById('products')
+  let filter = 'all'
+
+  // 提示优化
+  function toast(msg) {
+    const t = document.createElement('div')
+    t.className = 'toast'
+    t.textContent = msg
+    document.body.append(t)
+    setTimeout(() => t.remove(), 2000)
+  }
+
+  // 渲染商品
+  function render() {
+    const list = filter === 'all' ? data : data.filter(i => i.tag === filter);
+    productsEl.innerHTML = list.map(p => `
+      <div class="product-card">
+        <img class="product-img" src="${p.image}" alt="${p.title}">
+        <div class="product-info">
+          <span class="product-tag" data-tag="${p.tag}">${p.tag}</span>
+          <h3 class="product-title">${p.title}</h3>
+          <div class="price-tag">${p.price}</div>
+          <button class="product-btn" data-name="${p.title}">查看详情</button>
+        </div>
+      </div>
+    `).join('')
+  }
+
+  // 筛选商品
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'))
+      btn.classList.add('active')
+      filter = btn.dataset.f
+      render()
+      toast(`✅ 已筛选：${btn.textContent}`)
+    }
+  })
+
+  // 商品点击
+  productsEl.onclick = (e) => {
+    if (e.target.classList.contains('product-btn')) {
+      toast(`✨ 查看：${e.target.dataset.name}`)
+    }
+  }
+
+  // 移动端菜单
+  const toggle = document.getElementById('toggle')
+  const menu = document.getElementById('menu')
+  toggle.onclick = () => {
+    menu.classList.toggle('active')
+    toggle.textContent = menu.classList.contains('active') ? '✕' : '☰'
+  };
+
+  // banner 按钮
+  document.getElementById('cta').onclick = () => {
+    toast('✨ 探索更多好物')
+    productsEl.scrollIntoView({ behavior: 'smooth' })
+  }
+
+  // 启动
+  render()
+</script>
+</body>
+</html>
